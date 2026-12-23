@@ -1,32 +1,51 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth, type Role } from './auth';
+import HealthBanner from './components/HealthBanner';
+import ShopLayout, { useShop } from './components/ShopLayout';
+import AuthPage from './pages/AuthPage';
+import CreateShopPage from './pages/CreateShopPage';
+import SettingsPage from './pages/SettingsPage';
 
-type Health = 'checking' | 'ok' | 'down';
+const homeByRole: Record<Role, string> = { owner: 'settings', staff: 'settings', warehouse: 'settings' };
 
-const message: Record<Health, string> = {
-    checking: 'Đang kiểm tra...',
-    ok: 'Database còn sống',
-    down: 'Không kết nối được database',
-};
+function ShopHome() {
+    return <Navigate to={homeByRole[useShop().role]} replace />;
+}
 
-export default function App() {
-    const [health, setHealth] = useState<Health>('checking');
+function Pages() {
+    const { user } = useAuth();
 
-    useEffect(() => {
-        const check = () =>
-            fetch('/api/health/ready')
-                .then((response) => setHealth(response.ok ? 'ok' : 'down'))
-                .catch(() => setHealth('down'));
+    if (!user) {
+        return (
+            <Routes>
+                <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+                <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+                <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+        );
+    }
 
-        check();
-        const timer = setInterval(check, 5000);
-
-        return () => clearInterval(timer);
-    }, []);
+    const home = user.shops.length > 0 ? `/shops/${user.shops[0].id}` : '/shops/new';
 
     return (
-        <main className="mx-auto max-w-xl p-8">
-            <h1 className="text-2xl font-semibold">ShipLedger</h1>
-            <p className="mt-2">{message[health]}</p>
-        </main>
+        <Routes>
+            <Route path="/shops/new" element={<CreateShopPage />} />
+            <Route path="/shops/:shopId" element={<ShopLayout />}>
+                <Route index element={<ShopHome />} />
+                <Route path="settings" element={<SettingsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to={home} replace />} />
+        </Routes>
+    );
+}
+
+export default function App() {
+    return (
+        <BrowserRouter>
+            <HealthBanner />
+            <AuthProvider>
+                <Pages />
+            </AuthProvider>
+        </BrowserRouter>
     );
 }

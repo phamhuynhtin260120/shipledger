@@ -2,19 +2,25 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\TestCase;
 
 class HealthTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     */
-    public function test_example(): void
+    public function test_it_returns_200_when_the_database_is_alive(): void
     {
-        $response = $this->get('/');
+        $this->getJson('/api/health/ready')
+            ->assertOk()
+            ->assertExactJson(['status' => 'ok']);
+    }
 
-        $response->assertStatus(200);
+    public function test_it_returns_503_without_leaking_details_when_the_database_is_down(): void
+    {
+        DB::shouldReceive('select')->once()->andThrow(new RuntimeException('secret database address'));
+
+        $this->getJson('/api/health/ready')
+            ->assertStatus(503)
+            ->assertExactJson(['status' => 'not ready']);
     }
 }

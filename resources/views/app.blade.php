@@ -7,7 +7,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/main.tsx'])
 </head>
-<body>
+<body class="bg-stone-50 text-stone-900">
     <div id="root"></div>
 </body>
 </html>
