@@ -28,7 +28,12 @@ class CaseResource extends JsonResource
             'created_at' => $this->created_at,
             'closed_at' => $this->closed_at,
             'days' => $this->days(),
-            'shipment' => [
+            'payout' => $this->payout === null ? null : [
+                'id' => $this->payout->id,
+                'file_name' => $this->payout->file_name,
+                'paid_on' => $this->payout->paid_on->toDateString(),
+            ],
+            'shipment' => $this->shipment === null ? null : [
                 'id' => $this->shipment->id,
                 'order_code' => $this->shipment->order->code,
                 'carrier_order_code' => $this->shipment->carrier_order_code,

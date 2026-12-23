@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class CaseController extends Controller
 {
-    private const array RELATIONS = ['shop', 'assignee', 'shipment.order', 'shipment.shop'];
+    private const array RELATIONS = ['shop', 'assignee', 'shipment.order', 'shipment.shop', 'payout'];
 
     public function index(Request $request, Shop $shop): AnonymousResourceCollection
     {

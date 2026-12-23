@@ -7,7 +7,9 @@ export const roleNames: Record<Role, string> = { owner: 'Chủ shop', staff: 'Nh
 const menu: { path: string; label: string; roles: Role[] }[] = [
     { path: 'cases', label: 'Hôm nay', roles: ['owner', 'staff'] },
     { path: 'shipments', label: 'Đơn hàng', roles: ['owner', 'staff'] },
+    { path: 'payouts', label: 'Đợt tiền về', roles: ['owner', 'staff'] },
     { path: 'returns', label: 'Hàng hoàn', roles: ['owner', 'staff', 'warehouse'] },
+    { path: 'report', label: 'Báo cáo', roles: ['owner'] },
     { path: 'settings', label: 'Cài đặt', roles: ['owner'] },
 ];
 

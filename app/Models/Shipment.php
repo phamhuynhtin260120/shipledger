@@ -52,6 +52,14 @@ class Shipment extends Model
         return $this->hasMany(LossCase::class);
     }
 
+    /** Số COD hãng phải trả cho shop. Đơn hoàn hoặc hủy thì không thu được tiền của ai. */
+    public function codOwed(): int
+    {
+        $isUnsold = in_array($this->status, [ShipmentStatus::Returned, ShipmentStatus::Cancelled], true);
+
+        return $isUnsold ? 0 : $this->cod_due;
+    }
+
     public function goodsCost(): ?int
     {
         return $this->order->goods_cost ?? $this->carrierAccount->default_goods_cost;

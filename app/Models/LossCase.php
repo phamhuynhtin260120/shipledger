@@ -29,6 +29,12 @@ class LossCase extends Model
         return $this->belongsTo(Shipment::class);
     }
 
+    /** @return BelongsTo<Payout, $this> */
+    public function payout(): BelongsTo
+    {
+        return $this->belongsTo(Payout::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {

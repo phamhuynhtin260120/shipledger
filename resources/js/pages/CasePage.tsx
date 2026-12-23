@@ -6,6 +6,8 @@ import {
     caseStatusNames,
     describeCase,
     ruleNames,
+    subjectName,
+    subjectPath,
     type CaseStatus,
     type LossCase,
 } from '../cases';
@@ -38,13 +40,13 @@ export default function CasePage() {
                         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
                             <dt className="text-stone-600">Loại</dt>
                             <dd>{ruleNames[item.rule]}</dd>
-                            <dt className="text-stone-600">Đơn hàng</dt>
+                            <dt className="text-stone-600">Thuộc về</dt>
                             <dd>
                                 <Link
-                                    to={`/shops/${shop.id}/shipments/${item.shipment.id}`}
+                                    to={`/shops/${shop.id}/${subjectPath(item)}`}
                                     className="font-medium break-all text-emerald-800 underline"
                                 >
-                                    {item.shipment.order_code}
+                                    {subjectName(item)}
                                 </Link>
                             </dd>
                             <dt className="text-stone-600">Người xử lý</dt>

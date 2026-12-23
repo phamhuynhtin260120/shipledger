@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { caseStatusNames, describeCase, type LossCase } from '../cases';
+import { caseStatusNames, describeCase, subjectName, type LossCase } from '../cases';
 import Pager from '../components/Pager';
 import { useShop } from '../components/ShopLayout';
 import { Badge, Empty, Loading, PageTitle, SelectField, Stat } from '../components/ui';
@@ -67,7 +67,7 @@ export default function CasesPage() {
                                     <div className="min-w-0 flex-1 basis-56">
                                         <p className="font-medium">{describeCase(item)}</p>
                                         <p className="text-sm break-all text-stone-600">
-                                            Đơn {item.shipment.order_code}
+                                            {subjectName(item)}
                                             {item.assignee && ` · ${item.assignee}`}
                                         </p>
                                     </div>

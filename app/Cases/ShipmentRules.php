@@ -17,6 +17,7 @@ class ShipmentRules
     {
         return [
             CaseRule::CodNotReceived->value => $this->codNotReceived($shipment),
+            CaseRule::CodDiffers->value => $this->codDiffers($shipment),
             CaseRule::FeeIncreased->value => $this->feeIncreased($shipment),
             CaseRule::ReturnNotReceived->value => $this->returnNotReceived($shipment),
         ];
@@ -33,6 +34,19 @@ class ShipmentRules
         }
 
         return new Finding("cod:{$shipment->cod_due}", $shipment->cod_due);
+    }
+
+    /** L2: hãng trả COD khác số phải thu. Chưa trả đồng nào là việc của L1. */
+    private function codDiffers(Shipment $shipment): ?Finding
+    {
+        $received = $shipment->actual_cod ?? 0;
+        $owed = $shipment->codOwed();
+
+        if ($received === 0 || $received === $owed) {
+            return null;
+        }
+
+        return new Finding("cod:{$received}/{$owed}", abs($owed - $received));
     }
 
     /** L3: phí thực tế cao hơn dự kiến quá mức cho phép. */

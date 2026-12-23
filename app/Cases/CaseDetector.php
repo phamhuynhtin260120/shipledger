@@ -4,7 +4,9 @@ namespace App\Cases;
 
 use App\Enums\CaseRule;
 use App\Enums\CaseStatus;
+use App\Enums\PayoutStatus;
 use App\Models\LossCase;
+use App\Models\Payout;
 use App\Models\Shipment;
 
 /** So kết quả của luật với các vụ việc đang có, rồi mở, cập nhật hoặc chuyển sang chờ xác nhận. */
@@ -22,7 +24,20 @@ class CaseDetector
         }
     }
 
-    private function reconcile(Shipment $subject, CaseRule $rule, ?Finding $finding): void
+    /** L7: tiền vào ngân hàng khác số tiền trong file đối soát. */
+    public function checkPayout(Payout $payout): void
+    {
+        $finding = $payout->status === PayoutStatus::Mismatched
+            ? new Finding(
+                "bank:{$payout->bank_received_amount}",
+                abs($payout->expectedBankAmount() - $payout->bank_received_amount),
+            )
+            : null;
+
+        $this->reconcile($payout, CaseRule::BankDiffers, $finding);
+    }
+
+    private function reconcile(Shipment|Payout $subject, CaseRule $rule, ?Finding $finding): void
     {
         $cases = $subject->cases()->where('rule', $rule)->lockForUpdate()->get();
         $active = $cases->first(fn (LossCase $case) => $case->status->isActive());
@@ -39,7 +54,7 @@ class CaseDetector
         };
     }
 
-    private function open(Shipment $subject, CaseRule $rule, Finding $finding): void
+    private function open(Shipment|Payout $subject, CaseRule $rule, Finding $finding): void
     {
         $case = $subject->cases()->create([
             'shop_id' => $subject->shop_id,
