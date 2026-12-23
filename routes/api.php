@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CarrierAccountController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopMemberController;
 use App\Http\Middleware\EnterShop;
@@ -23,7 +25,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('shops/{shop}')->middleware(EnterShop::class)->scopeBindings()->group(function () {
         Route::get('/', [ShopController::class, 'show']);
 
+        Route::middleware('can:handle-cases,shop')->group(function () {
+            Route::get('/shipments', [ShipmentController::class, 'index']);
+            Route::post('/shipments/import', [ShipmentController::class, 'import']);
+            Route::get('/shipments/{shipment}', [ShipmentController::class, 'show']);
+            Route::patch('/shipments/{shipment}', [ShipmentController::class, 'update']);
+        });
+
         Route::middleware('can:manage-shop,shop')->group(function () {
+            Route::get('/carrier-accounts/ghn', [CarrierAccountController::class, 'show']);
+            Route::put('/carrier-accounts/ghn', [CarrierAccountController::class, 'update']);
             Route::patch('/', [ShopController::class, 'update']);
             Route::get('/members', [ShopMemberController::class, 'index']);
             Route::post('/members', [ShopMemberController::class, 'store']);

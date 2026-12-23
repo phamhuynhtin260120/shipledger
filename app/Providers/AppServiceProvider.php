@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Carriers\CarrierGateway;
+use App\Carriers\GhnGateway;
 use App\Enums\Role;
 use App\Models\Shop;
 use App\Models\User;
@@ -12,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(CarrierGateway::class, GhnGateway::class);
     }
 
     public function boot(): void

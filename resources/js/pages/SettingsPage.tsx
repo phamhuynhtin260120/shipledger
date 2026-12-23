@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../api';
 import { useAuth, type Role } from '../auth';
+import GhnCard from '../components/GhnCard';
 import { roleNames, useShop } from '../components/ShopLayout';
 import { Button, Card, Field, Loading, Notice, PageTitle, SelectField } from '../components/ui';
 import { useLoad } from '../useLoad';
@@ -13,6 +14,7 @@ export default function SettingsPage() {
         <>
             <PageTitle>Cài đặt</PageTitle>
             <div className="space-y-5">
+                <GhnCard />
                 <RulesCard />
                 <MembersCard />
             </div>

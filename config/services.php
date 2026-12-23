@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'ghn' => [
+        'staging' => 'https://dev-online-gateway.ghn.vn/shiip/public-api',
+        'production' => 'https://online-gateway.ghn.vn/shiip/public-api',
+        'timeout' => 5,
+    ],
+
 ];

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'timezone', 'rule_settings'])]
 class Shop extends Model
@@ -36,6 +37,18 @@ class Shop extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /** @return HasMany<Shipment, $this> */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    /** @return HasOne<CarrierAccount, $this> */
+    public function ghnAccount(): HasOne
+    {
+        return $this->hasOne(CarrierAccount::class)->where('carrier', 'ghn');
     }
 
     public function rule(string $name): int
