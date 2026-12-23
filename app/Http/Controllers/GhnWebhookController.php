@@ -35,7 +35,7 @@ class GhnWebhookController extends Controller
             'ClientOrderCode' => ['nullable', 'string', 'max:100'],
             'Status' => ['nullable', 'string', 'max:50'],
             'Reason' => ['nullable', 'string', 'max:255'],
-            'ShopID' => ['nullable'],
+            'ShopID' => ['nullable', 'integer'],
             'ReasonCode' => ['nullable'],
             'CODAmount' => ['nullable', 'numeric'],
             'CODTransferDate' => ['nullable', 'date'],
@@ -45,6 +45,10 @@ class GhnWebhookController extends Controller
             'Fee' => ['nullable', 'array'],
             'TotalFee' => ['nullable', 'numeric'],
         ]);
+
+        // Một tài khoản GHN có thể có nhiều shop. Tin của shop khác thì không nhận.
+        $carrierShopId = (string) ($payload['ShopID'] ?? '');
+        abort_if(! in_array($carrierShopId, ['', '0', $account->carrier_shop_id], true), 422);
 
         $context->run($account->shop, function () use ($account, $payload): void {
             $message = [

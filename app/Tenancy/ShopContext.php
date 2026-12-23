@@ -4,6 +4,7 @@ namespace App\Tenancy;
 
 use App\Models\Shop;
 use Closure;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -22,6 +23,8 @@ class ShopContext
      */
     public function run(Shop $shop, Closure $callback, ?Closure $shouldCommit = null): mixed
     {
+        // Mọi dòng log và mọi job tạo ra từ đây đều mang theo mã shop.
+        Context::add('shop_id', $shop->id);
         DB::beginTransaction();
 
         try {

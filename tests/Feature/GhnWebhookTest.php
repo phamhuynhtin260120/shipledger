@@ -145,6 +145,21 @@ class GhnWebhookTest extends TestCase
         $this->assertSame(0, $this->inShop($this->shop, fn () => WebhookMessage::count()));
     }
 
+    public function test_a_bad_message_gets_422_even_without_an_accept_header(): void
+    {
+        $this->call('POST', $this->url, server: [
+            'HTTP_X_SHIPLEDGER_SECRET' => $this->secret,
+            'CONTENT_TYPE' => 'application/json',
+        ], content: '{"Type":"create"}')->assertUnprocessable();
+    }
+
+    public function test_a_message_of_another_ghn_shop_is_refused(): void
+    {
+        $this->receive(['ShopID' => 99999])->assertUnprocessable();
+
+        $this->assertSame(0, $this->inShop($this->shop, fn () => WebhookMessage::count()));
+    }
+
     public function test_our_own_failure_returns_5xx_so_ghn_retries(): void
     {
         Queue::shouldReceive('connection')->andThrow(new RuntimeException('queue is down'));
