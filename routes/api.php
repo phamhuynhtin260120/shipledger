@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarrierAccountController;
+use App\Http\Controllers\CaseController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopMemberController;
@@ -25,7 +27,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('shops/{shop}')->middleware(EnterShop::class)->scopeBindings()->group(function () {
         Route::get('/', [ShopController::class, 'show']);
 
+        Route::middleware('can:confirm-returns,shop')->group(function () {
+            Route::get('/returns', [ReturnController::class, 'index']);
+            Route::post('/returns', [ReturnController::class, 'store']);
+        });
+
         Route::middleware('can:handle-cases,shop')->group(function () {
+            Route::get('/cases', [CaseController::class, 'index']);
+            Route::get('/cases/{case}', [CaseController::class, 'show']);
+            Route::patch('/cases/{case}', [CaseController::class, 'update']);
+            Route::post('/cases/{case}/close', [CaseController::class, 'close']);
             Route::get('/shipments', [ShipmentController::class, 'index']);
             Route::post('/shipments/import', [ShipmentController::class, 'import']);
             Route::get('/shipments/{shipment}', [ShipmentController::class, 'show']);

@@ -32,6 +32,12 @@ class ShipmentResource extends JsonResource
             'posted_at' => $this->posted_at,
             'delivered_at' => $this->delivered_at,
             'returned_at' => $this->returned_at,
+            'cases' => $this->whenLoaded('cases', fn () => $this->cases->map(fn ($case) => [
+                'id' => $case->id,
+                'rule' => $case->rule,
+                'status' => $case->status,
+                'amount_at_risk' => $case->amount_at_risk,
+            ])),
             'events' => $this->whenLoaded('events', fn () => $this->events->map(fn ($event) => [
                 'id' => $event->id,
                 'type' => $event->type,

@@ -3,12 +3,15 @@ import { AuthProvider, useAuth, type Role } from './auth';
 import HealthBanner from './components/HealthBanner';
 import ShopLayout, { useShop } from './components/ShopLayout';
 import AuthPage from './pages/AuthPage';
+import CasePage from './pages/CasePage';
+import CasesPage from './pages/CasesPage';
 import CreateShopPage from './pages/CreateShopPage';
+import ReturnsPage from './pages/ReturnsPage';
 import SettingsPage from './pages/SettingsPage';
 import ShipmentPage from './pages/ShipmentPage';
 import ShipmentsPage from './pages/ShipmentsPage';
 
-const homeByRole: Record<Role, string> = { owner: 'shipments', staff: 'shipments', warehouse: 'settings' };
+const homeByRole: Record<Role, string> = { owner: 'cases', staff: 'cases', warehouse: 'returns' };
 
 function ShopHome() {
     return <Navigate to={homeByRole[useShop().role]} replace />;
@@ -34,6 +37,9 @@ function Pages() {
             <Route path="/shops/new" element={<CreateShopPage />} />
             <Route path="/shops/:shopId" element={<ShopLayout />}>
                 <Route index element={<ShopHome />} />
+                <Route path="cases" element={<CasesPage />} />
+                <Route path="cases/:caseId" element={<CasePage />} />
+                <Route path="returns" element={<ReturnsPage />} />
                 <Route path="shipments" element={<ShipmentsPage />} />
                 <Route path="shipments/:shipmentId" element={<ShipmentPage />} />
                 <Route path="settings" element={<SettingsPage />} />

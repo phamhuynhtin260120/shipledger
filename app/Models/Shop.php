@@ -45,6 +45,12 @@ class Shop extends Model
         return $this->hasMany(Shipment::class);
     }
 
+    /** @return HasMany<LossCase, $this> */
+    public function cases(): HasMany
+    {
+        return $this->hasMany(LossCase::class);
+    }
+
     /** @return HasOne<CarrierAccount, $this> */
     public function ghnAccount(): HasOne
     {

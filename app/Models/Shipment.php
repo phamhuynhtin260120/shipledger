@@ -46,6 +46,12 @@ class Shipment extends Model
         return $this->hasMany(ShipmentEvent::class);
     }
 
+    /** @return HasMany<LossCase, $this> */
+    public function cases(): HasMany
+    {
+        return $this->hasMany(LossCase::class);
+    }
+
     public function goodsCost(): ?int
     {
         return $this->order->goods_cost ?? $this->carrierAccount->default_goods_cost;

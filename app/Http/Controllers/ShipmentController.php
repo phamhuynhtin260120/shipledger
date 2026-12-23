@@ -42,6 +42,7 @@ class ShipmentController extends Controller
         return new ShipmentResource($shipment->load([
             'order',
             'carrierAccount',
+            'cases' => fn ($cases) => $cases->orderBy('id'),
             'events' => fn ($events) => $events->with('actor')->orderBy('occurred_at')->orderBy('id'),
         ]));
     }

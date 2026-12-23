@@ -5,7 +5,9 @@ import { useAuth, type Role, type ShopSummary } from '../auth';
 export const roleNames: Record<Role, string> = { owner: 'Chủ shop', staff: 'Nhân viên', warehouse: 'Kho' };
 
 const menu: { path: string; label: string; roles: Role[] }[] = [
+    { path: 'cases', label: 'Hôm nay', roles: ['owner', 'staff'] },
     { path: 'shipments', label: 'Đơn hàng', roles: ['owner', 'staff'] },
+    { path: 'returns', label: 'Hàng hoàn', roles: ['owner', 'staff', 'warehouse'] },
     { path: 'settings', label: 'Cài đặt', roles: ['owner'] },
 ];
 

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
+import { caseStatusNames, ruleNames } from '../cases';
 import { useShop } from '../components/ShopLayout';
 import { Badge, Button, Card, Field, Loading, Notice, PageTitle } from '../components/ui';
 import { dateTime, money, parseMoney } from '../format';
@@ -36,6 +37,25 @@ export default function ShipmentPage() {
                     <Card title="Dự kiến và thực tế">
                         <Comparison shipment={shipment} />
                     </Card>
+
+                    {shipment.cases !== undefined && shipment.cases.length > 0 && (
+                        <Card title="Vụ việc của đơn này">
+                            <ul className="space-y-2">
+                                {shipment.cases.map((item) => (
+                                    <li key={item.id} className="flex flex-wrap items-center gap-3">
+                                        <Link
+                                            to={`/shops/${shop.id}/cases/${item.id}`}
+                                            className="font-medium text-emerald-800 underline"
+                                        >
+                                            {ruleNames[item.rule]}
+                                        </Link>
+                                        <span className="tabular-nums">{money(item.amount_at_risk)}</span>
+                                        <Badge>{caseStatusNames[item.status]}</Badge>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Card>
+                    )}
 
                     <Card title="Thông tin">
                         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">

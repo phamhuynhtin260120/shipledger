@@ -1,3 +1,4 @@
+import type { CaseRule, CaseStatus } from './cases';
 import { money } from './format';
 
 export type ShipmentStatus =
@@ -41,6 +42,7 @@ export type Shipment = {
     actual_weight: number | null;
     delivered_at: string | null;
     returned_at: string | null;
+    cases?: { id: number; rule: CaseRule; status: CaseStatus; amount_at_risk: number }[];
     events?: ShipmentEvent[];
 };
 
