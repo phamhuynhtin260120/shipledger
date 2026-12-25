@@ -1,8 +1,15 @@
-# ShipLedger
+# ShipLedger: đối soát COD, tích hợp API Giao Hàng Nhanh (GHN)
+
+**Môi trường GHN: Dev (thử nghiệm) hoặc Production (thật), mỗi shop tự chọn trong Cài đặt. Hiện đang phát triển ở môi trường Dev.**
 
 **Tìm ra những đơn hàng mà shop đang mất tiền, trước khi hết hạn khiếu nại.**
 
-> ShipLedger helps small Vietnamese online shops reconcile cash-on-delivery money, shipping fees and returned goods with their carrier. It compares what should have happened with what did happen, and opens a case with an amount at risk whenever the two differ.
+| Môi trường GHN | Địa chỉ API | Trạng thái |
+|---|---|---|
+| **Dev** (mặc định) | `https://dev-online-gateway.ghn.vn/shiip/public-api` | Đã test bằng dữ liệu giả, chưa chạy với token thật |
+| **Production** | `https://online-gateway.ghn.vn/shiip/public-api` | Code đã hỗ trợ, chưa sử dụng |
+
+> ShipLedger helps small Vietnamese online shops reconcile cash-on-delivery money, shipping fees and returned goods with their carrier. It compares what should have happened with what did happen, and opens a case with an amount at risk whenever the two differ. It integrates with the GHN (Giao Hàng Nhanh) API in either the **dev** or the **production** environment, chosen per shop in Settings; development currently targets dev.
 
 Laravel 13 · PHP 8.5 · PostgreSQL 18 · React 19 · TypeScript · Tailwind CSS 4 · Docker
 
