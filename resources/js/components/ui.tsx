@@ -54,13 +54,17 @@ export function SelectField({
     value,
     onChange,
     options,
+    required = false,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
-    options: Record<string, string>;
+    /** Dùng mảng khi khóa là số: JavaScript luôn xếp lại khóa số của object. */
+    options: Record<string, string> | readonly (readonly [string, string])[];
+    required?: boolean;
 }) {
     const id = useId();
+    const entries = Array.isArray(options) ? options : Object.entries(options);
 
     return (
         <div>
@@ -69,11 +73,12 @@ export function SelectField({
             </label>
             <select
                 id={id}
+                required={required}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2"
             >
-                {Object.entries(options).map(([key, text]) => (
+                {entries.map(([key, text]) => (
                     <option key={key} value={key}>
                         {text}
                     </option>

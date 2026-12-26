@@ -10,9 +10,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnterShop
 {
+    /** Chỉ kiểm tra thành viên, không mở transaction. Dành cho việc phải gọi hãng lâu. */
+    public const string MEMBERSHIP_ONLY = self::class.':membership-only';
+
     public function __construct(private ShopContext $context) {}
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $mode = null): Response
     {
         $shopId = $request->route('shop');
 
@@ -25,6 +28,10 @@ class EnterShop
             ->firstOrFail();
 
         $request->route()->setParameter('shop', $shop);
+
+        if ($mode === 'membership-only') {
+            return $next($request);
+        }
 
         return $this->context->run(
             $shop,

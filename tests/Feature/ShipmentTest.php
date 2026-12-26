@@ -40,6 +40,19 @@ class ShipmentTest extends TestCase
             && str_starts_with($request->url(), 'https://dev-online-gateway.ghn.vn/'));
     }
 
+    public function test_the_fee_is_summed_when_ghn_leaves_out_the_total(): void
+    {
+        Http::fake([
+            '*/detail?*' => Http::response(['data' => ['status' => 'ready_to_pick', 'cod_amount' => 285000]]),
+            '*/soc?*' => Http::response(['data' => ['detail' => ['main_service' => 20900, 'insurance' => 1000, 'coupon' => 0]]]),
+        ]);
+
+        $this->actingAs($this->createMember($this->shop))
+            ->postJson("/api/shops/{$this->shop->id}/shipments/import", ['carrier_order_code' => 'GHN001'])
+            ->assertOk()
+            ->assertJsonPath('data.expected_fee', 21900);
+    }
+
     public function test_a_rejected_token_gives_a_clear_message(): void
     {
         Http::fake(['*' => Http::response(['message' => 'no'], 401)]);

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import Pager from '../components/Pager';
 import { useShop } from '../components/ShopLayout';
+import UnfinishedShipments from '../components/UnfinishedShipments';
 import { Badge, Button, Card, Empty, Field, Loading, Notice, PageTitle, SelectField } from '../components/ui';
 import { money, parseMoney } from '../format';
 import { codNames, statusNames, type Page, type Shipment } from '../shipments';
@@ -10,6 +11,7 @@ import { useLoad } from '../useLoad';
 
 export default function ShipmentsPage() {
     const shop = useShop();
+    const navigate = useNavigate();
     const [status, setStatus] = useState('');
     const [typed, setTyped] = useState('');
     const [search, setSearch] = useState('');
@@ -21,9 +23,20 @@ export default function ShipmentsPage() {
 
     return (
         <>
-            <PageTitle action={<Button onClick={() => setIsImporting(!isImporting)}>Nhập đơn bằng mã</Button>}>
+            <PageTitle
+                action={
+                    <div className="flex flex-wrap gap-3">
+                        <Button variant="secondary" onClick={() => setIsImporting(!isImporting)}>
+                            Nhập đơn bằng mã
+                        </Button>
+                        <Button onClick={() => navigate(`/shops/${shop.id}/shipments/new`)}>Tạo đơn mới</Button>
+                    </div>
+                }
+            >
                 Đơn hàng
             </PageTitle>
+
+            <UnfinishedShipments />
 
             {isImporting && <ImportForm />}
 
@@ -61,7 +74,7 @@ export default function ShipmentsPage() {
                 <Empty>
                     {search || status
                         ? 'Không có đơn nào khớp.'
-                        : 'Chưa có đơn nào. Kết nối GHN trong Cài đặt, hoặc nhập một đơn cũ bằng mã vận đơn.'}
+                        : 'Chưa có đơn nào. Kết nối GHN trong Cài đặt, rồi tạo đơn mới hoặc nhập đơn cũ bằng mã vận đơn.'}
                 </Empty>
             ) : (
                 <>

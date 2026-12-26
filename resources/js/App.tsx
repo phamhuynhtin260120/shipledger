@@ -5,6 +5,7 @@ import ShopLayout, { useShop } from './components/ShopLayout';
 import AuthPage from './pages/AuthPage';
 import CasePage from './pages/CasePage';
 import CasesPage from './pages/CasesPage';
+import CreateShipmentPage from './pages/CreateShipmentPage';
 import CreateShopPage from './pages/CreateShopPage';
 import PayoutPage from './pages/PayoutPage';
 import PayoutsPage from './pages/PayoutsPage';
@@ -44,6 +45,7 @@ function Pages() {
                 <Route path="cases/:caseId" element={<CasePage />} />
                 <Route path="returns" element={<ReturnsPage />} />
                 <Route path="shipments" element={<ShipmentsPage />} />
+                <Route path="shipments/new" element={<CreateShipmentPage />} />
                 <Route path="shipments/:shipmentId" element={<ShipmentPage />} />
                 <Route path="payouts" element={<PayoutsPage />} />
                 <Route path="payouts/:payoutId" element={<PayoutPage />} />

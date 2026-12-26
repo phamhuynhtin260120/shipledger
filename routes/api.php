@@ -8,6 +8,7 @@ use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\ShipmentRequestController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopMemberController;
 use App\Http\Middleware\EnterShop;
@@ -42,6 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/cases/{case}/close', [CaseController::class, 'close']);
             Route::get('/shipments', [ShipmentController::class, 'index']);
             Route::post('/shipments/import', [ShipmentController::class, 'import']);
+            Route::get('/shipment-requests', [ShipmentRequestController::class, 'index']);
             Route::get('/shipments/{shipment}', [ShipmentController::class, 'show']);
             Route::patch('/shipments/{shipment}', [ShipmentController::class, 'update']);
         });
@@ -64,4 +66,17 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/members/{member}', [ShopMemberController::class, 'destroy']);
         });
     });
+
+    // Những việc này gọi GHN, có thể mất vài giây, nên không giữ transaction trong lúc chờ.
+    Route::prefix('shops/{shop}')
+        ->middleware([EnterShop::MEMBERSHIP_ONLY, 'can:handle-cases,shop'])
+        ->group(function () {
+            Route::get('/shipment-form', [ShipmentRequestController::class, 'form']);
+            Route::get('/shipment-form/provinces/{provinceId}/wards', [ShipmentRequestController::class, 'wards'])
+                ->whereNumber('provinceId');
+            Route::post('/shipments/quote', [ShipmentRequestController::class, 'quote']);
+            Route::post('/shipments', [ShipmentRequestController::class, 'store']);
+            Route::post('/shipment-requests/{requestId}/retry', [ShipmentRequestController::class, 'retry'])
+                ->whereNumber('requestId');
+        });
 });

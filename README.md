@@ -6,7 +6,7 @@
 
 | Môi trường GHN | Địa chỉ API | Trạng thái |
 |---|---|---|
-| **Dev** (mặc định) | `https://dev-online-gateway.ghn.vn/shiip/public-api` | Đã test bằng dữ liệu giả, chưa chạy với token thật |
+| **Dev** (mặc định) | `https://dev-online-gateway.ghn.vn/shiip/public-api` | Đã nhập và tạo được đơn thật trên Dev. Webhook mới test bằng dữ liệu giả |
 | **Production** | `https://online-gateway.ghn.vn/shiip/public-api` | Code đã hỗ trợ, chưa sử dụng |
 
 > ShipLedger helps small Vietnamese online shops reconcile cash-on-delivery money, shipping fees and returned goods with their carrier. It compares what should have happened with what did happen, and opens a case with an amount at risk whenever the two differ. It integrates with the GHN (Giao Hàng Nhanh) API in either the **dev** or the **production** environment, chosen per shop in Settings; development currently targets dev.
@@ -32,6 +32,7 @@ Ví dụ này vừa là dữ liệu mẫu, vừa là một test tự động tro
 
 ## Tính năng
 
+- **Tạo đơn GHN ngay trong ShipLedger:** chọn địa chỉ, xem phí trước, rồi gửi. Mất mạng giữa chừng rồi gửi lại cũng không tạo ra hai đơn.
 - **Nhận trạng thái đơn** từ Giao Hàng Nhanh (GHN) qua webhook, và hỏi lại GHN mỗi ngày phòng khi có tin bị lạc.
 - **Tự mở vụ việc** theo các luật bên dưới, xếp theo số tiền từ lớn tới nhỏ.
 - **Theo dõi xử lý:** mới mở → đang xử lý → chờ hãng trả lời → chờ xác nhận → đã đóng, có lịch sử đầy đủ.
@@ -56,6 +57,9 @@ Ví dụ này vừa là dữ liệu mẫu, vừa là một test tự động tro
 
 ```mermaid
 flowchart LR
+    Form[Form tạo đơn] -->|lưu yêu cầu trước| Requests[(shipment_requests)]
+    Requests -->|gọi API| GHN
+    Requests --> Shipments
     GHN[GHN] -->|webhook| Inbox[(webhook_inbox)]
     Inbox -->|hàng đợi| Worker[Worker]
     Worker --> Shipments[(shipments)]
@@ -88,6 +92,7 @@ tests/               Test, chạy trên PostgreSQL thật
 
 - **Tách dữ liệu shop ngay trong database.** Các bảng nghiệp vụ dùng Row-Level Security, và ứng dụng đăng nhập bằng một tài khoản không sở hữu bảng, vì PostgreSQL bỏ qua các policy này với chủ bảng. Code có quên một điều kiện lọc thì shop khác vẫn không lộ dữ liệu. [ShopContext.php](app/Tenancy/ShopContext.php), [ShopTable.php](app/Tenancy/ShopTable.php)
 - **Webhook nhận trùng vẫn an toàn.** GHN có thể gửi một tin nhiều lần. Ràng buộc `UNIQUE` trên hộp thư loại tin trùng. Tin đến muộn được lưu vào lịch sử nhưng không đè lên trạng thái mới hơn. [GhnWebhookController.php](app/Http/Controllers/GhnWebhookController.php), [ShipmentRecorder.php](app/Shipments/ShipmentRecorder.php)
+- **Tạo đơn không bao giờ bị nhân đôi.** Yêu cầu được lưu với một mã cố định trước khi gọi GHN, và lúc gọi thì không giữ transaction. Nếu GHN không trả lời, đơn ở trạng thái "chưa rõ", và lần thử lại sẽ hỏi GHN theo mã đó trước khi gửi. [ShipmentCreator.php](app/Shipments/ShipmentCreator.php)
 - **Số dự kiến chỉ ghi một lần.** Một trigger của PostgreSQL chặn việc sửa lại. Nếu sửa được thì không còn gì để đối chiếu khi khiếu nại. [create_shipments_tables.php](database/migrations/2026_12_23_110100_create_shipments_tables.php)
 - **Hai người cùng sửa một vụ việc.** Mỗi vụ việc có số `version`. Người lưu sau với bản cũ nhận mã 409 kèm nội dung mới nhất, thay vì đè mất việc của người trước. [CaseController.php](app/Http/Controllers/CaseController.php)
 - **Tiền là số nguyên, đơn vị đồng.** Không dùng số thực để tránh sai số. `NULL` nghĩa là chưa biết, khác với 0 đồng. [GhnGateway.php](app/Carriers/GhnGateway.php)
@@ -130,7 +135,7 @@ docker compose exec db createdb -U shipledger shipledger_test
 php artisan test
 ```
 
-Hiện có **89 test** với 258 phép kiểm tra. Hai lệnh kiểm tra khác:
+Hiện có **111 test** với 352 phép kiểm tra. Hai lệnh kiểm tra khác:
 
 ```bash
 vendor/bin/pint --test
@@ -143,15 +148,16 @@ GitHub Actions chạy tất cả các bước trên và build giao diện mỗi 
 
 Đây là phiên bản đầu tiên, chạy đầy đủ trên máy cá nhân.
 
-- **Chưa thử với tài khoản GHN thật.** Phần kết nối viết theo tài liệu của GHN và được test bằng dữ liệu giả.
+- **Mới thử với GHN ở mức nhỏ.** Đã nhập và tạo được đơn trên GHN Dev. Webhook và môi trường Production mới được test bằng dữ liệu giả.
+- **Chỉ tạo được đơn dưới 20 kg, một kiện.**
 - **File đối soát dùng mẫu riêng** gồm ba cột, vì chưa có file thật của GHN để làm theo.
 - **Số tiền ngân hàng nhập bằng tay.**
 - **Chưa triển khai lên máy chủ.** Đã có [Dockerfile](Dockerfile) dùng chung cho web, worker và lịch chạy.
 
 ## Kế hoạch tiếp theo
 
-- Thử với GHN thật, đọc file đối soát thật
+- Thử trọn vòng đời đơn trên GHN Dev, đọc file đối soát thật
 - Thêm luật L5, L6
-- Tạo vận đơn ngay trong ShipLedger
+- Hủy đơn và in nhãn ngay trong ShipLedger
 - Tự lấy giao dịch từ ngân hàng
 - Thêm hãng vận chuyển thứ hai

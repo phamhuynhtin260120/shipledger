@@ -16,7 +16,7 @@ class ShipmentRecorder
 {
     private const string STALE_NOTE = 'Tin đến muộn, chỉ lưu lại, không áp dụng';
 
-    /** @param  'webhook'|'sync'|'import'  $source */
+    /** @param  'webhook'|'sync'|'import'|'user'  $source */
     public function apply(CarrierAccount $account, CarrierUpdate $update, string $source): Shipment
     {
         $shipment = $this->findOrCreate($account, $update);
